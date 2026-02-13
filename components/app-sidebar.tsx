@@ -1,0 +1,106 @@
+"use client"
+
+import * as React from "react"
+import { GalleryVerticalEnd } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  SidebarRail,
+} from "@/components/ui/sidebar"
+
+import { fetchcategory } from "@/lib/api/fetchcategory"
+import type { Category } from "@/lib/api/fetchcategory"
+import Link from "next/link"
+export function AppSidebar(
+  props: React.ComponentProps<typeof Sidebar>
+) {
+  const {
+    data: categories,
+    isLoading,
+    error,
+  } = useQuery<Category[]>({
+    queryKey: ["categories"],
+    queryFn: fetchcategory,
+  })
+
+  return (
+    <Sidebar {...props}>
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild>
+              <a href="/">
+                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-lg">
+                  <GalleryVerticalEnd className="size-4" />
+                </div>
+                <div className="flex flex-col leading-none">
+                  <span className="font-medium">My Store</span>
+                  <span className="text-xs">Admin</span>
+                </div>
+              </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      {/* ---------- CONTENT ---------- */}
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarMenu>
+            {/* CATEGORY ROOT ITEM */}
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                Categories
+              </SidebarMenuButton>
+
+              <SidebarMenuSub>
+         
+                {isLoading && (
+                  <SidebarMenuSubItem>
+                    <span className="text-sm text-muted-foreground">
+                      Loading...
+                    </span>
+                  </SidebarMenuSubItem>
+                )}
+
+                {/* Error */}
+                {error && (
+                  <SidebarMenuSubItem>
+                    <span className="text-sm text-red-500">
+                      Failed to load categories
+                    </span>
+                  </SidebarMenuSubItem>
+                )}
+
+                {/* Categories */}
+                {categories?.map((category) => (
+                  <SidebarMenuSubItem key={category.category_id}>
+                    <SidebarMenuSubButton asChild>
+                      <Link
+                        href={`/dashboard/product/${category.category_id}`}
+                      >
+                        {category.name}
+                      </Link  >
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarRail />
+    </Sidebar>
+  )
+}
