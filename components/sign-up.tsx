@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
+import {signIn} from "@/lib/auth-client"
 
 import { useRouter } from "next/navigation";
 
@@ -110,7 +111,7 @@ const router = useRouter();
               </Field>
               <Field>
                 <Button type="submit">signUp</Button>
-                <Button variant="outline" type="button">
+                <Button variant="outline" type="button" onClick={() =>  signIn()}>
                   signUp with Google
                 </Button>
                 <FieldDescription className="text-center">

@@ -49,6 +49,7 @@ model User {
   @@unique([email])
   @@map("user")
   
+  reviews  Review[] 
   products       Product[]        // items the user posts
   ordersAsBuyer  Order[]          @relation("Buyer")
   ordersAsSeller Order[]          @relation("Seller")
@@ -118,6 +119,7 @@ model Product {
   status       ProductStatus  @default(active)
   created_at   DateTime       @default(now())
 
+  reviews  Review[] 
   approvalstatus       approvalStatus  @default(pending)
   user     User      @relation(fields: [user_id], references: [id])
   category Category  @relation(fields: [category_id], references: [category_id])
@@ -147,4 +149,19 @@ model Order {
   buyer   User    @relation("Buyer", fields: [buyer_id], references: [id])
   seller  User    @relation("Seller", fields: [seller_id], references: [id])
   product Product @relation(fields: [product_id], references: [product_id])
+}
+model Review {
+  review_id   Int      @id @default(autoincrement())
+  product_id  Int
+  user_id     String
+
+  rating      Int      // 1-5 stars
+  comment     String?
+  created_at  DateTime @default(now())
+
+  product Product @relation(fields: [product_id], references: [product_id], onDelete: Cascade)
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([product_id, user_id]) // one review per user per product
+  @@index([product_id])
 }
