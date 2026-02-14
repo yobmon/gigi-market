@@ -32,7 +32,10 @@ enum OrderStatus {
   PAID
   FAILED
 }
-
+enum UserRole {
+  USER
+  ADMIN
+}
 
 
 model User {
@@ -49,6 +52,7 @@ model User {
   @@unique([email])
   @@map("user")
   
+  role UserRole @default(USER)    // <--- New field
   reviews  Review[] 
   products       Product[]        // items the user posts
   ordersAsBuyer  Order[]          @relation("Buyer")
