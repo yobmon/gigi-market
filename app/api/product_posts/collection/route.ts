@@ -9,6 +9,7 @@ where:{
 }
 ,
 include:{
+      reviews: true,
 user:{
     select:{
         name:true,

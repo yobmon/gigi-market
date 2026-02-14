@@ -10,7 +10,21 @@ export type ProductImage = {
   image_url: string
   sort_order: number
 }
+export type ReviewUser = {
+  id: string
+  name: string
+  image?: string | null
+}
 
+export type Review = {
+  review_id: number
+  product_id: number
+  user_id: string
+  rating: number
+  comment?: string | null
+  created_at: string
+  user: ReviewUser
+}
 export type Product = {
   product_id: number
   user_id: string
@@ -21,9 +35,11 @@ export type Product = {
   status: 'active' | 'inactive' 
   created_at: string 
   approvalstatus: 'approved' | 'pending' | 'rejected'
+    reviews: Review[] 
   user: ProductUser
   category: ProductCategory
   images: ProductImage[]
+
 }
 
 export async function fetchproduct(product_id?:string|null): Promise<Product[]> {

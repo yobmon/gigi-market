@@ -24,6 +24,9 @@ export async function GET(req: Request, context: { params: any }) {
         category_id: categoryId
       },
       include: {
+         reviews: true,
+
+         
         user: { select: { name: true } },
         category: { select: { name: true } },
 images: {
@@ -37,7 +40,7 @@ images: {
         },
       }
     });
-
+console.log(productsByCategory)
     return NextResponse.json(productsByCategory, { status: 200 });
   } catch (error) {
     console.error(error);
