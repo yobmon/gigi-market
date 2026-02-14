@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import {signIn} from "@/lib/auth-client"
 import {
   Field,
   FieldDescription,
@@ -41,7 +42,7 @@ const router = useRouter();
           
         });
     if(data){
-          router.push('/dashboard/product')
+          router.push('/post-login')
     }
         if (error) {
           console.error(error);
@@ -97,7 +98,7 @@ const router = useRouter();
               </Field>
               <Field>
                 <Button type="submit">Login</Button>
-                <Button variant="outline" type="button">
+                <Button variant="outline" type="button" onClick={() =>  signIn()}>
                   Login with Google
                 </Button>
                 <FieldDescription className="text-center">

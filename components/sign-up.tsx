@@ -51,8 +51,14 @@ const router = useRouter();
         }
       }
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
+    <div
+      className={cn(
+        "w-full min-h-screen flex items-center justify-center p-6 bg-transparent",
+        className
+      )}
+      {...props}
+    >
+      <Card className="w-full max-w-md sm:max-w-lg">
         <CardHeader>
           <CardTitle>signUp to your account</CardTitle>
           <CardDescription>
@@ -92,12 +98,7 @@ const router = useRouter();
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password"
                   >Password</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a>
+                 
                 </div>
                 <Input 
                 value={password}
@@ -110,12 +111,14 @@ const router = useRouter();
                 id="password" type="password" required />
               </Field>
               <Field>
-                <Button type="submit">signUp</Button>
-                <Button variant="outline" type="button" onClick={() =>  signIn()}>
-                  signUp with Google
-                </Button>
+                <div className="flex flex-row sm:flex-row sm:items-center gap-2">
+                  <Button className="w-full sm:w-auto" type="submit">signUp</Button>
+                  <Button className="w-full sm:w-auto" variant="outline" type="button" onClick={() => signIn()}>
+                    signUp with Google
+                  </Button>
+                </div>
                 <FieldDescription className="text-center">
-                  Don&apos;t have an account? <a href="#">Sign up</a>
+                do you have an account? <a href="/login">Sign in</a>
                 </FieldDescription>
               </Field>
             </FieldGroup>
