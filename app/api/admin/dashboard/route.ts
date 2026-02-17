@@ -166,13 +166,13 @@ export async function GET() {
         ])
 
         // Calculate top sellers revenue
-        const topSellersWithRevenue = topSellers.map((seller) => ({
+        const topSellersWithRevenue = (topSellers as any[]).map((seller) => ({
             id: seller.id,
             name: seller.name,
             email: seller.email,
             totalOrders: seller._count.ordersAsSeller,
             totalProducts: seller._count.products,
-            totalRevenue: seller.ordersAsSeller.reduce((sum, order) => sum + order.amount, 0),
+            totalRevenue: seller.ordersAsSeller.reduce((sum: number, order: any) => sum + order.amount, 0),
         })).sort((a, b) => b.totalRevenue - a.totalRevenue)
 
         // Format the response
@@ -189,15 +189,15 @@ export async function GET() {
             },
             recentUsers,
             recentOrders,
-            topCategories: topCategories.map((cat) => ({
+            topCategories: (topCategories as any[]).map((cat) => ({
                 name: cat.name,
                 productCount: cat._count.products,
             })),
-            productsByStatus: productsByStatus.map((item) => ({
+            productsByStatus: (productsByStatus as any[]).map((item) => ({
                 status: item.status,
                 count: item._count,
             })),
-            ordersByStatus: ordersByStatus.map((item) => ({
+            ordersByStatus: (ordersByStatus as any[]).map((item) => ({
                 status: item.status,
                 count: item._count,
             })),

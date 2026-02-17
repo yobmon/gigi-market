@@ -1,11 +1,10 @@
-import Stripe from "stripe";
+import Stripe from 'stripe';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('STRIPE_SECRET_KEY is missing');
+}
 
-const paymentIntent = await stripe.paymentIntents.create({
-  amount: total * 100, // cents
-  currency: "usd",
-  metadata: {
-    order_id: order.id.toString(),
-  },
+export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  // apiVersion: '2025-01-27.acacia',
+  typescript: true,
 });
