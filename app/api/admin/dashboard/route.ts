@@ -3,6 +3,31 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET() {
     try {
+        interface TopSeller {
+            id: string
+            name: string
+            email: string
+            _count: {
+                products: number
+                ordersAsSeller: number
+            }
+            ordersAsSeller: {
+                amount: number
+            }[]
+        }
+
+        interface CategoryWithCount {
+            name: string
+            _count: {
+                products: number
+            }
+        }
+
+        interface StatusGroup {
+            status: string
+            _count: number
+        }
+
         // Get all statistics in parallel for better performance
         const [
             totalUsers,
@@ -166,13 +191,13 @@ export async function GET() {
         ])
 
         // Calculate top sellers revenue
-        const topSellersWithRevenue = (topSellers as any[]).map((seller: any) => ({
+        const topSellersWithRevenue = (topSellers as unknown as TopSeller[]).map((seller) => ({
             id: seller.id,
             name: seller.name,
             email: seller.email,
             totalOrders: seller._count.ordersAsSeller,
             totalProducts: seller._count.products,
-            totalRevenue: seller.ordersAsSeller.reduce((sum: number, order: any) => sum + order.amount, 0),
+            totalRevenue: seller.ordersAsSeller.reduce((sum, order) => sum + order.amount, 0),
         })).sort((a, b) => b.totalRevenue - a.totalRevenue)
 
         // Format the response
@@ -189,15 +214,15 @@ export async function GET() {
             },
             recentUsers,
             recentOrders,
-            topCategories: (topCategories as any[]).map((cat) => ({
+            topCategories: (topCategories as unknown as CategoryWithCount[]).map((cat) => ({
                 name: cat.name,
                 productCount: cat._count.products,
             })),
-            productsByStatus: (productsByStatus as any[]).map((item) => ({
+            productsByStatus: (productsByStatus as unknown as StatusGroup[]).map((item) => ({
                 status: item.status,
                 count: item._count,
             })),
-            ordersByStatus: (ordersByStatus as any[]).map((item) => ({
+            ordersByStatus: (ordersByStatus as unknown as StatusGroup[]).map((item) => ({
                 status: item.status,
                 count: item._count,
             })),
