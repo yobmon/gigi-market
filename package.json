@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
-    "build": "next build --no-turbopack",
     "start": "next start",
     "lint": "eslint"
   },
