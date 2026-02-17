@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import { GalleryVerticalEnd } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 
@@ -40,12 +41,14 @@ export function AppSidebar(
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <a href="/">
-                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-lg">
-                  <GalleryVerticalEnd className="size-4" />
+                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-lg overflow-hidden">
+                  <div className="relative h-full w-full">
+                    <Image src="/gigi-logo.png" alt="GiGi Market" fill className="object-cover" />
+                  </div>
                 </div>
                 <div className="flex flex-col leading-none">
                   <span className="font-medium">GiGi Market</span>
-                  <span className="text-xs">Admin</span>
+
                 </div>
               </a>
             </SidebarMenuButton>
