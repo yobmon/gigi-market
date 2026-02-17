@@ -7,25 +7,38 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import Link from "next/dist/client/link";
 export default function Cartlist() {
   const cart = Cartstore((s) => s.cartItems);
   const removeFromCart = Cartstore((s) => s.removeFromCart);
 
   const [quantities, setQuantities] = useState<Record<number, number>>({});
+
+  // Initialize quantities only when new items are added to cart
   useEffect(() => {
     const init: Record<number, number> = {};
-    cart?.forEach((p) => (init[p.product_id] = quantities[p.product_id] ?? 1));
+    cart?.forEach((p) => {
+      // Preserve existing quantity or default to 1
+      init[p.product_id] = quantities[p.product_id] ?? 1;
+    });
     setQuantities(init);
-  }, [cart]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart?.length]); // Only re-run when cart length changes
 
   function changeQty(product_id: number, delta: number) {
     setQuantities((q) => ({ ...q, [product_id]: Math.max(1, (q[product_id] ?? 1) + delta) }));
   }
 
-  const subtotal = cart?.reduce((s, p) => s + p.price * (quantities[p.product_id] ?? 1), 0) ?? 0;
+  // Calculate totals with proper rounding to avoid floating-point errors
+  const subtotal = cart?.reduce((sum, p) => {
+    const qty = quantities[p.product_id] ?? 1;
+    const itemTotal = p.price * qty;
+    return sum + itemTotal;
+  }, 0) ?? 0;
+
   const shipping = subtotal > 100 || subtotal === 0 ? 0 : 5;
-  const tax = +(subtotal * 0.08).toFixed(2);
-  const total = +(subtotal + shipping + tax).toFixed(2);
+  const tax = Math.round(subtotal * 0.08 * 100) / 100; // Round to 2 decimal places
+  const total = Math.round((subtotal + shipping + tax) * 100) / 100; // Round to 2 decimal places
 
   function handleRemove(productId: number) {
     const item = cart.find((c) => c.product_id === productId);
@@ -38,15 +51,45 @@ export default function Cartlist() {
     if (confirm("Clear all items from cart?")) cart.forEach((i) => removeFromCart(i));
   }
 
-  function handleCheckout() {
+  const [loading, setLoading] = useState(false);
+
+  async function handleCheckout() {
     if (!cart?.length) {
       alert("Your cart is empty.");
       return;
     }
-    // mock payment flow
-    alert(`Payment of $${total} simulated. Thank you!`);
-    // remove items
-    cart.forEach((i) => removeFromCart(i));
+
+    setLoading(true);
+
+    try {
+      // Prepare cart items with quantities for the backend
+      const items = cart.map((item) => ({
+        ...item,
+        quantity: quantities[item.product_id] ?? 1,
+      }));
+
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ items }),
+      });
+
+      const data = await res.json();
+
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        console.error("Stripe error:", data.error);
+        alert("Something went wrong with checkout. Please try again.");
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error("Checkout error:", error);
+      alert("Something went wrong with checkout. Please try again.");
+      setLoading(false);
+    }
   }
 
   return (
@@ -66,7 +109,9 @@ export default function Cartlist() {
           <h3 className="text-lg font-semibold">Your cart is empty</h3>
           <p className="mt-2 text-sm text-muted-foreground">Browse products and add items you love.</p>
           <div className="mt-6">
-            <Button size="lg">Continue shopping</Button>
+            <Button size="lg" asChild>
+              <Link href="/dashboard/product">Continue shopping</Link>
+            </Button>
           </div>
         </div>
       ) : (

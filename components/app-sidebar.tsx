@@ -44,7 +44,7 @@ export function AppSidebar(
                   <GalleryVerticalEnd className="size-4" />
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="font-medium">My Store</span>
+                  <span className="font-medium">GiGi Market</span>
                   <span className="text-xs">Admin</span>
                 </div>
               </a>
@@ -64,7 +64,15 @@ export function AppSidebar(
               </SidebarMenuButton>
 
               <SidebarMenuSub>
-         
+                {/* ALL PRODUCTS ITEM */}
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton asChild>
+                    <Link href="/dashboard/product">
+                      All Products
+                    </Link>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+
                 {isLoading && (
                   <SidebarMenuSubItem>
                     <span className="text-sm text-muted-foreground">

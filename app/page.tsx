@@ -26,7 +26,7 @@ function Avatar({ initials = "GC", size = 56 }: { initials?: string; size?: numb
   return (
     <div
       style={{ background: bg }}
-      className={`rounded-full inline-flex items-center justify-center text-white font-semibold`} 
+      className={`rounded-full inline-flex items-center justify-center text-white font-semibold`}
       aria-hidden
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none" xmlns="http://www.w3.org/2000/svg" className="rounded-full">
@@ -48,7 +48,7 @@ function Avatar({ initials = "GC", size = 56 }: { initials?: string; size?: numb
 export default function Home() {
 
 
-const router = useRouter();
+  const router = useRouter();
   const [query, setQuery] = React.useState("");
   const [email, setEmail] = React.useState("");
 
@@ -64,13 +64,13 @@ const router = useRouter();
     <main className="min-h-screen bg-white text-black antialiased">
       <header className="container mx-auto px-6 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="rounded-md border border-black/10 bg-black text-white font-bold px-3 py-2">MK</div>
-          <span className="font-semibold text-lg">Market</span>
+          <div className="rounded-md border border-black/10 bg-black text-white font-bold px-3 py-2">GM</div>
+          <span className="font-semibold text-lg">GiGi Market</span>
         </div>
 
         <nav className="flex items-center gap-4">
-          <Button variant="ghost" size="sm">Explore</Button>
-          <Button variant="ghost" size="sm">Sell</Button>
+          <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/product")}>Explore</Button>
+          <Button variant="ghost" size="sm" onClick={() => router.push("/dashboard/product")}>Sell</Button>
           <Button variant="outline" size="sm" onClick={() => router.push("/login")}>Sign in</Button>
         </nav>
       </header>
@@ -80,10 +80,10 @@ const router = useRouter();
             <div>
               <Badge className="mb-4">NEW</Badge>
               <h1 className="text-5xl md:text-6xl font-extrabold leading-tight">
-                A cleaner, smarter marketplace for sustainable goods
+                Welcome to GiGi Market — Your Premium Shopping Destination
               </h1>
               <p className="mt-6 text-lg text-muted-foreground max-w-2xl">
-                Discover thoughtfully sourced products. Post and sell with ease — we make sustainability beautiful and simple.
+                Discover thoughtfully sourced products. Post and sell with ease — we make online shopping beautiful and simple.
               </p>
 
               <div className="mt-8 flex gap-4 flex-wrap">
@@ -256,7 +256,7 @@ const router = useRouter();
 
       <footer className="border-t mt-12 py-8">
         <div className="container mx-auto px-6 text-sm text-muted-foreground flex items-center justify-between">
-          <div>© {new Date().getFullYear()} Market — Built with care</div>
+          <div>© {new Date().getFullYear()} GiGi Market — Built with care</div>
           <div className="flex gap-4">
             <Button variant="ghost" size="sm">Privacy</Button>
             <Button variant="ghost" size="sm">Terms</Button>
