@@ -5,11 +5,11 @@ import { prisma } from "@/lib/prisma";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { approvalstatus } = await req.json();
-    const { id } = params;
+    const { id } = await params;
 
     // Validate status
     if (!["pending", "approved", "rejected"].includes(approvalstatus)) {

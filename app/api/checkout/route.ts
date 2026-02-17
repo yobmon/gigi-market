@@ -3,6 +3,16 @@ import Stripe from "stripe";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+interface CartItem {
+    product_id: number;
+    title: string;
+    description?: string;
+    price: number;
+    quantity?: number;
+    user_id: string;
+    images?: { image_url: string }[];
+}
+
 // Initialize Stripe with the secret key from env
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
     // Let the library use the default API version
@@ -32,7 +42,7 @@ export async function POST(request: Request) {
             }
         }
 
-        const line_items = items.map((item: any) => ({
+        const line_items = items.map((item: CartItem) => ({
             price_data: {
                 currency: "usd",
                 product_data: {
@@ -75,10 +85,10 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json({ url: stripeSession.url });
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Stripe Checkout Error:", error);
         return NextResponse.json(
-            { error: error.message || "Internal Server Error" },
+            { error: error instanceof Error ? error.message : "Internal Server Error" },
             { status: 500 }
         );
     }

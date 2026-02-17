@@ -23,9 +23,7 @@ function SuccessContent() {
                 body: JSON.stringify({ session_id: sessionId })
             }).then(res => res.json())
                 .then(data => {
-                    if (data.updatedCount) {
-                        console.log('Payment confirmed and order updated!');
-                    }
+                    // Payment confirmed and order updated
                 })
                 .catch(err => console.error('Error confirming payment:', err));
         }

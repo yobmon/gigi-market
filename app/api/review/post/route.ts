@@ -4,6 +4,13 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/dist/server/request/headers";
 import { Prisma } from '@prisma/client'
 
+interface ReviewRequestBody {
+  product_id?: number;
+  productId?: number;
+  rating?: number;
+  comment?: string;
+}
+
 export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
 
@@ -11,7 +18,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: any
+  let body: ReviewRequestBody
   try {
     body = await req.json();
   } catch (e) {
@@ -57,7 +64,7 @@ export async function POST(req: Request) {
     })
 
     return NextResponse.json({ ok: true, review: created }, { status: 201 })
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Create/update review error', err)
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }

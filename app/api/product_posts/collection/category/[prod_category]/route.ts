@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 // check out how to scale those queries later
-export async function GET(req: Request, context: { params: any }) {
+export async function GET(req: Request, context: { params: Promise<{ prod_category: string }> }) {
   try {
     const { prod_category } = await context.params;
     const categoryId = Number(prod_category);
@@ -24,14 +24,14 @@ export async function GET(req: Request, context: { params: any }) {
         category_id: categoryId
       },
       include: {
-         reviews: {
-           include: { user: { select: { id: true, name: true, image: true } } },
-           orderBy: { created_at: 'desc' }
-         },
+        reviews: {
+          include: { user: { select: { id: true, name: true, image: true } } },
+          orderBy: { created_at: 'desc' }
+        },
 
         user: { select: { id: true, name: true } },
         category: { select: { name: true } },
-images: {
+        images: {
           select: {
             image_url: true,
             sort_order: true,
@@ -42,7 +42,6 @@ images: {
         },
       }
     });
-console.log(productsByCategory)
     return NextResponse.json(productsByCategory, { status: 200 });
   } catch (error) {
     console.error(error);

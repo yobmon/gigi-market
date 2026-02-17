@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-
+import { UploadApiResponse } from 'cloudinary';
 import { headers } from "next/dist/server/request/headers";
 import cloudinary from "@/lib/cloudinaryconfig";
 
-export const runtime = "nodejs"; 
+export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   const session = await auth.api.getSession({
-    headers: await headers(), 
+    headers: await headers(),
 
   });
 
@@ -45,12 +45,17 @@ export async function POST(req: Request) {
     files.map(async (file, index) => {
       const buffer = Buffer.from(await file.arrayBuffer());
 
-      const upload: any = await new Promise((resolve, reject) => {
+      const upload = await new Promise<UploadApiResponse>((resolve, reject) => {
         cloudinary.uploader.upload_stream(
           { folder: "products" },
           (err, result) => {
-            if (err) reject(err);
-            resolve(result);
+            if (err) {
+              reject(err);
+            } else if (result) {
+              resolve(result);
+            } else {
+              reject(new Error("Upload failed: no result returned"));
+            }
           }
         ).end(buffer);
       });
