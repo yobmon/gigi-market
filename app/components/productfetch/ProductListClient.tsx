@@ -1,7 +1,7 @@
 "use client"
 import { useState } from 'react'
 import { Cartstore } from '@/lib/store'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchproduct } from '@/lib/api/fetchclient'
 import type { Product } from '@/lib/api/fetchclient'
 import Image from 'next/image'
@@ -21,11 +21,28 @@ export default function ProductListClient({
   const [openFormFor, setOpenFormFor] = useState<number | null>(null)
   const [ratingMap, setRatingMap] = useState<Record<number, number>>({})
   const [commentMap, setCommentMap] = useState<Record<number, string>>({})
+  const [submittingMap, setSubmittingMap] = useState<Record<number, boolean>>({})
+  const [expandedMap, setExpandedMap] = useState<Record<number, boolean>>({})
+  const [reviewsOpenMap, setReviewsOpenMap] = useState<Record<number, boolean>>({})
+
+  function Stars({ value, size = 14 }: { value: number, size?: number }) {
+    return (
+      <div className="flex items-center" aria-hidden>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <span key={i} style={{ fontSize: size }} className={`${i < value ? 'text-yellow-500' : 'text-gray-300'}`}>
+            {i < value ? '★' : '☆'}
+          </span>
+        ))}
+      </div>
+    )
+  }
 
   const { data: products, isLoading, error } = useQuery<Product[]>({
     queryKey: ['products', categoryId], 
     queryFn: () => fetchproduct(categoryId),
   })
+
+  const queryClient = useQueryClient();
 
   if (isLoading) return <p>Loading...</p>
   if (error) return <p>Error loading products</p>
@@ -57,7 +74,7 @@ export default function ProductListClient({
             </div>
 
             <div className="mt-2 text-sm text-gray-700">
-              <p><strong>Seller:</strong> {product.user.name}</p>
+              <p><strong>Seller:</strong> {product.user?.name ?? 'Unknown'}</p>
             </div>
 
             {/* Reviews compact */}
@@ -70,7 +87,6 @@ export default function ProductListClient({
                   <div className="text-sm text-gray-500">{product.reviews.length} review(s)</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Link href={`/product/${product.product_id}`} className="text-sm text-slate-600 underline">View</Link>
                   <Button variant="ghost" size="sm" onClick={() => setOpenFormFor(openFormFor === product.product_id ? null : product.product_id)}>
                     <MessageSquare className="mr-2" /> Add
                   </Button>
@@ -78,26 +94,93 @@ export default function ProductListClient({
               </div>
 
               {product.reviews.length > 0 && (
-                <div className="mt-3 space-y-2">
-                  {product.reviews.slice(0,2).map((r) => (
-                    <div key={r.review_id} className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700">
-                        {r.user?.name?.split(' ').map(n=>n[0]).slice(0,2).join('')}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <div className="text-sm font-semibold">{r.user.name}</div>
-                          <div className="text-xs text-gray-400">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</div>
+                <div className="mt-3">
+                  {product.reviews.slice(0,1).map((r) => {
+                    const name = r.user?.name ?? (r.user?.id ? `User ${r.user.id.slice(0,6)}` : 'Unknown')
+                    const initials = r.user?.name ? r.user.name.split(' ').map(n=>n[0]).slice(0,2).join('') : (r.user?.id ? r.user.id.slice(0,2).toUpperCase() : '')
+                    const isExpanded = !!expandedMap[r.review_id]
+                    const comment = r.comment ?? ''
+                    const short = comment.length > 140 ? comment.slice(0,140) + '...' : comment
+                    return (
+                      <div key={r.review_id} className="flex items-start gap-3">
+                        <div className="flex-shrink-0 w-12 text-yellow-500">
+                          <div className="text-sm font-semibold">{r.rating}</div>
+                          <Stars value={r.rating} size={14} />
                         </div>
-                        <div className="text-sm text-yellow-500 mt-1">{Array.from({length: r.rating}).map((_,i)=>(<Star key={i} size={12}/>))}</div>
-                        {r.comment && <div className="text-sm text-gray-700 mt-1">{r.comment}</div>}
+
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700">{initials}</div>
+                              <div className="text-sm font-semibold">{name}</div>
+                            </div>
+                            <div className="text-xs text-gray-400">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</div>
+                          </div>
+                          {comment ? (
+                            <div className="mt-1">
+                              <div className="text-sm text-gray-700">
+                                {isExpanded ? comment : short}
+                                {comment.length > 140 && (
+                                  <button onClick={()=>setExpandedMap(prev=>({ ...prev, [r.review_id]: !prev[r.review_id] }))} className="text-xs text-blue-600 ml-2">
+                                    {isExpanded ? 'Show less' : 'See more'}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
                       </div>
+                    )
+                  })}
+
+                  {/* See all reviews button -> popout panel */}
+                  {product.reviews.length > 1 && (
+                    <div className="mt-2">
+                      <button onClick={()=>setReviewsOpenMap(prev=>({ ...prev, [product.product_id]: !prev[product.product_id] }))} className="text-sm text-blue-600">
+                        {reviewsOpenMap[product.product_id] ? 'Hide reviews' : `See all ${product.reviews.length} reviews`}
+                      </button>
+                      {reviewsOpenMap[product.product_id] && (
+                        <div className="mt-2 p-3 bg-white border rounded shadow max-h-64 overflow-auto">
+                          {product.reviews.map((ra) => {
+                            const rname = ra.user?.name ?? (ra.user?.id ? `User ${ra.user.id.slice(0,6)}` : 'Unknown')
+                            const rinitials = ra.user?.name ? ra.user.name.split(' ').map(n=>n[0]).slice(0,2).join('') : (ra.user?.id ? ra.user.id.slice(0,2).toUpperCase() : '')
+                            const risExpanded = !!expandedMap[ra.review_id]
+                            const rcomment = ra.comment ?? ''
+                            const rshort = rcomment.length > 300 ? rcomment.slice(0,300) + '...' : rcomment
+                            return (
+                              <div key={ra.review_id} className="flex items-start gap-3 py-2 border-b last:border-b-0">
+                                <div className="flex-shrink-0 w-12 text-yellow-500">
+                                  <div className="text-sm font-semibold">{ra.rating}</div>
+                                  <Stars value={ra.rating} size={14} />
+                                </div>
+                                <div className="flex-1">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700">{rinitials}</div>
+                                      <div className="text-sm font-semibold">{rname}</div>
+                                    </div>
+                                    <div className="text-xs text-gray-400">{formatDistanceToNow(new Date(ra.created_at), { addSuffix: true })}</div>
+                                  </div>
+                                  {rcomment ? (
+                                    <div className="mt-1 text-sm text-gray-700">
+                                      {risExpanded ? rcomment : rshort}
+                                      {rcomment.length > 300 && (
+                                        <button onClick={()=>setExpandedMap(prev=>({ ...prev, [ra.review_id]: !prev[ra.review_id] }))} className="text-xs text-blue-600 ml-2">
+                                          {risExpanded ? 'Show less' : 'See more'}
+                                        </button>
+                                      )}
+                                    </div>
+                                  ) : null}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
                     </div>
-                  ))}
+                  )}
                 </div>
               )}
-
-              {/* Inline add comment form */}
               {openFormFor === product.product_id && (
                 <div className="mt-3">
                   <div className="flex items-center gap-2 mb-2">
@@ -118,25 +201,60 @@ export default function ProductListClient({
                     <Button onClick={async ()=>{
                       const rating = ratingMap[product.product_id] ?? 5
                       const comment = commentMap[product.product_id] ?? ''
+                      setSubmittingMap(prev=>({ ...prev, [product.product_id]: true }))
                       try{
-                        const res = await fetch(`/api/product_posts/${product.product_id}/reviews`, {
+                        const res = await fetch(`/api/review/post`, {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ rating, comment, user_id: null }),
+                          body: JSON.stringify({ product_id: product.product_id, rating, comment }),
                         })
-                        if (res.status === 401) { alert('Please sign in to submit a review'); return }
-                        if (!res.ok) throw new Error('Failed')
-                        // naive update: reload page fragment by re-fetching via location reload of list page or simply close form
+                        if (res.status === 401) { alert('Please sign in to submit a review'); setSubmittingMap(prev=>({ ...prev, [product.product_id]: false })); return }
+
+                        const json = await res.json().catch(()=>null)
+                        if (!res.ok) {
+                          const msg = json?.error ?? 'Failed to submit review'
+                          throw new Error(msg)
+                        }
+
+                        const review = json?.review
+                        if (review) {
+                          // update cached product list to include/update this review
+                          try {
+                            queryClient.setQueryData<Product[] | undefined>(['products', categoryId], (old) => {
+                              if (!old) return old
+                              return old.map(p => {
+                                if (p.product_id !== product.product_id) return p
+                                const existingIndex = p.reviews.findIndex(r => r.user?.id === review.user?.id)
+                                let newReviews = [...p.reviews]
+                                if (existingIndex >= 0) {
+                                  newReviews[existingIndex] = review
+                                } else {
+                                  newReviews = [review, ...newReviews]
+                                }
+                                return { ...p, reviews: newReviews }
+                              })
+                            })
+                          } catch (e) {
+                            // fallback: invalidate
+                            try { queryClient.invalidateQueries(['products', categoryId]) } catch(_) {}
+                          }
+                        } else {
+                          try { queryClient.invalidateQueries(['products', categoryId]) } catch(_) {}
+                        }
+
                         setOpenFormFor(null)
                         setCommentMap(prev=>({ ...prev, [product.product_id]: '' }))
                         setRatingMap(prev=>({ ...prev, [product.product_id]: 0 }))
-                        // Ideally call query invalidation — but keeping this file self-contained per request
-                        alert('Review submitted — refresh to see it')
-                      } catch (err) {
+                        alert('Review submitted')
+                      } catch (err: any) {
                         console.error(err)
-                        alert('Error submitting review')
+                        alert(err?.message ?? 'Error submitting review')
+                      } finally {
+                        setSubmittingMap(prev=>({ ...prev, [product.product_id]: false }))
                       }
-                    }}>Submit</Button>
+                    }}>
+                      {submittingMap[product.product_id] ? 'Submitting...' : 'Submit'}
+                    </Button>
                     <Button variant="outline" onClick={()=>{ setOpenFormFor(null); setCommentMap(prev=>({ ...prev, [product.product_id]: '' })); setRatingMap(prev=>({ ...prev, [product.product_id]: 0 })) }}>Cancel</Button>
                   </div>
                 </div>

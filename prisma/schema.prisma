@@ -170,7 +170,6 @@ model Review {
   product Product @relation(fields: [product_id], references: [product_id], onDelete: Cascade)
   user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  // one review per user per product
   @@unique([product_id, user_id])
   @@index([product_id])
 }

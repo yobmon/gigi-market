@@ -24,10 +24,12 @@ export async function GET(req: Request, context: { params: any }) {
         category_id: categoryId
       },
       include: {
-         reviews: true,
+         reviews: {
+           include: { user: { select: { id: true, name: true, image: true } } },
+           orderBy: { created_at: 'desc' }
+         },
 
-         
-        user: { select: { name: true } },
+        user: { select: { id: true, name: true } },
         category: { select: { name: true } },
 images: {
           select: {

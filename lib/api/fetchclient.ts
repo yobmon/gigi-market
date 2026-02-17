@@ -32,7 +32,7 @@ export type Product = {
   title: string
   description: string
   price: number
-  status: 'active' | 'inactive' 
+  status: 'active' | 'sold' | 'deleted'
   created_at: string 
   approvalstatus: 'approved' | 'pending' | 'rejected'
     reviews: Review[] 
