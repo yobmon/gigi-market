@@ -1,19 +1,26 @@
-import { NextResponse } from "next/server";
-import {prisma} from "@/lib/prisma"; // make sure default export is correct
+export const dynamic = "force-dynamic";
 
-export async function PATCH(req: Request, context: { params: any }) {
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: { id: string } }
+) {
   try {
     const { approvalstatus } = await req.json();
-   
-    const { id } = await context.params;
+    const { id } = params;
 
+    // Validate status
     if (!["pending", "approved", "rejected"].includes(approvalstatus)) {
       return NextResponse.json(
         { error: "Invalid status value" },
         { status: 400 }
       );
     }
-     const productId = Number(id);
+
+    const productId = Number(id);
+
     if (isNaN(productId)) {
       return NextResponse.json(
         { error: "Invalid product ID" },
@@ -22,8 +29,8 @@ export async function PATCH(req: Request, context: { params: any }) {
     }
 
     const approvalStat = await prisma.product.update({
-      where: { product_id: Number(id) },
-      data: { approvalstatus },                 
+      where: { product_id: productId },
+      data: { approvalstatus },
     });
 
     return NextResponse.json({
@@ -31,8 +38,10 @@ export async function PATCH(req: Request, context: { params: any }) {
       message: "Approval status updated successfully",
       approvalStat,
     });
+
   } catch (error) {
     console.error("Error updating approval status:", error);
+
     return NextResponse.json(
       { error: "Error updating approval status" },
       { status: 500 }
