@@ -166,7 +166,7 @@ export async function GET() {
         ])
 
         // Calculate top sellers revenue
-        const topSellersWithRevenue = (topSellers as any[]).map((seller) => ({
+        const topSellersWithRevenue = (topSellers as any[]).map((seller: any) => ({
             id: seller.id,
             name: seller.name,
             email: seller.email,

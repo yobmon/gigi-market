@@ -5,6 +5,6 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  // apiVersion: '2025-01-27.acacia',
+  apiVersion: '2026-01-28.clover' as any, // Cast to any to avoid strict type check if SDK version varies
   typescript: true,
 });
