@@ -57,15 +57,16 @@ export async function POST(request: Request) {
 
         // Create the Stripe session first to get the ID
         const stripeSession = await stripe.checkout.sessions.create({
-            payment_method_types: ["card"],
             line_items,
             mode: "payment",
             success_url: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/cart/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/cart/store`,
             metadata: {
                 source: "delivery-app-demo",
-                buyer_id: userId,
+                buyer_id: userId || "unknown",
             },
+            ui_mode: 'hosted',
+            payment_method_types: ['card'],
         });
 
         // Create database orders with PENDING status and link to Stripe Session
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
         for (const item of items) {
             await prisma.order.create({
                 data: {
-                    buyer_id: userId,
+                    buyer_id: userId || "unknown",
                     seller_id: item.user_id, // Assuming item has user_id (seller)
                     product_id: item.product_id,
                     amount: item.price * (item.quantity || 1),
