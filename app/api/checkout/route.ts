@@ -59,14 +59,12 @@ export async function POST(request: Request) {
         const stripeSession = await stripe.checkout.sessions.create({
             line_items,
             mode: "payment",
-            success_url: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/cart/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/cart/store`,
+            success_url: `${process.env.NEXT_PUBLIC_APP_URL!}/cart/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${process.env.NEXT_PUBLIC_APP_URL!}/cart/store`,
             metadata: {
                 source: "delivery-app-demo",
                 buyer_id: userId || "unknown",
             },
-            ui_mode: 'hosted',
-            payment_method_types: ['card'],
         });
 
         // Create database orders with PENDING status and link to Stripe Session
