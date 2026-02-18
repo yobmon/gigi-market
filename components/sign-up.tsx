@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input"
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-import {signIn} from "@/lib/auth-client"
+import { signIn } from "@/lib/auth-client"
 
 import { useRouter } from "next/navigation";
 
@@ -29,27 +29,30 @@ export function signUpform({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-const router = useRouter();
-     const [name, setName] = useState<string>("");
-      const [email, setEmail] = useState<string>("");
-      const [password, setPassword] = useState<string>("");
-    
-      async function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-    
-        const { data, error } = await authClient.signUp.email({
-          name,
-          email,
-          password,
-          
-        });
-    if(data){
-          router.push('/dashboard/product')
+  const router = useRouter();
+  const [name, setName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    const { data, error } = await authClient.signUp.email({
+      name,
+      email,
+      password,
+
+    });
+    if (data) {
+      router.push('/dashboard/product')
     }
-        if (error) {
-          console.error(error);
-        }
-      }
+    if (error) {
+      setErrorMsg(error.message || "An error occurred during signup");
+      console.error(error);
+    }
+  }
   return (
     <div
       className={cn(
@@ -66,15 +69,20 @@ const router = useRouter();
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form  onSubmit={handleSubmit}>
+          {errorMsg && (
+            <div className="mb-4 p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md">
+              {errorMsg}
+            </div>
+          )}
+          <form onSubmit={handleSubmit}>
             <FieldGroup>
-                 <Field>
+              <Field>
                 <FieldLabel htmlFor="name">name</FieldLabel>
                 <Input
-                value={name}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setName(e.target.value)
-                }
+                  value={name}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setName(e.target.value)
+                  }
                   id="name"
                   type="text"
                   placeholder="enter your name"
@@ -84,10 +92,10 @@ const router = useRouter();
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
-                value={email}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setEmail(e.target.value)
-                }
+                  value={email}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setEmail(e.target.value)
+                  }
                   id="email"
                   type="email"
                   placeholder="m@example.com"
@@ -98,17 +106,17 @@ const router = useRouter();
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password"
                   >Password</FieldLabel>
-                 
+
                 </div>
-                <Input 
-                value={password}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-          setPassword(e.target.value)
-        }
-                
-                
-                
-                id="password" type="password" required />
+                <Input
+                  value={password}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setPassword(e.target.value)
+                  }
+
+
+
+                  id="password" type="password" required />
               </Field>
               <Field>
                 <div className="flex flex-row sm:flex-row sm:items-center gap-2">
@@ -118,7 +126,7 @@ const router = useRouter();
                   </Button>
                 </div>
                 <FieldDescription className="text-center">
-                do you have an account? <a href="/login">Sign in</a>
+                  do you have an account? <a href="/login">Sign in</a>
                 </FieldDescription>
               </Field>
             </FieldGroup>

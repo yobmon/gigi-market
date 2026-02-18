@@ -38,7 +38,12 @@ interface PendingProduct {
   }>
 }
 
+import { authClient } from '@/lib/auth-client'
+import { useRouter } from 'next/navigation'
+
 export default function ApprovalPage() {
+  const router = useRouter()
+  const { data: session, isPending } = authClient.useSession()
   const queryClient = useQueryClient()
   const [processingId, setProcessingId] = useState<number | null>(null)
 
@@ -46,10 +51,31 @@ export default function ApprovalPage() {
     queryKey: ['pending-products'],
     queryFn: async () => {
       const res = await fetch('/api/admin/pending')
-      if (!res.ok) throw new Error('Failed to fetch pending products')
+      if (!res.ok) {
+        if (res.status === 401) throw new Error('Unauthorized')
+        throw new Error('Failed to fetch pending products')
+      }
       return res.json()
     },
+    enabled: !!session && session.user.role === 'admin',
   })
+
+  if (isPending) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <Clock className="w-12 h-12 animate-pulse mx-auto mb-4 text-blue-600" />
+          <p className="text-lg font-semibold">Checking session...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!session || session.user.role !== 'admin') {
+    router.push('/login')
+    return null
+  }
+
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ productId, status }: { productId: number; status: 'approved' | 'rejected' }) => {

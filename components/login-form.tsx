@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {signIn} from "@/lib/auth-client"
+import { signIn } from "@/lib/auth-client"
 import {
   Field,
   FieldDescription,
@@ -27,27 +27,30 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"div">) {
 
-const router = useRouter();
+  const router = useRouter();
 
- const [email, setEmail] = useState<string>("");
-      const [password, setPassword] = useState<string>("");
-     
-      async function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-    
-        const { data, error } = await authClient.signIn.email({
-         
-          email,
-          password,
-          
-        });
-    if(data){
-          router.push('/post-login')
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    const { data, error } = await authClient.signIn.email({
+
+      email,
+      password,
+
+    });
+    if (data) {
+      router.push('/post-login')
     }
-        if (error) {
-          console.error(error);
-        }
-      }
+    if (error) {
+      setErrorMsg(error.message || "An error occurred during login");
+      console.error(error);
+    }
+  }
 
 
   return (
@@ -60,6 +63,11 @@ const router = useRouter();
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {errorMsg && (
+            <div className="mb-4 p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md">
+              {errorMsg}
+            </div>
+          )}
           <form onSubmit={handleSubmit}>
             <FieldGroup>
               <Field>
@@ -70,17 +78,17 @@ const router = useRouter();
                   placeholder="m@example.com"
                   required
                   value={email}
-                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setEmail(e.target.value)
-                }
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setEmail(e.target.value)
+                  }
                 />
               </Field>
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password"
-                  
-                  
-                  
+
+
+
                   >Password</FieldLabel>
                   <a
                     href="#"
@@ -90,15 +98,15 @@ const router = useRouter();
                   </a>
                 </div>
                 <Input id="password" type="password"
-                value={password}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-          setPassword(e.target.value)
-        }
-                 required />
+                  value={password}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setPassword(e.target.value)
+                  }
+                  required />
               </Field>
               <Field>
                 <Button type="submit">Login</Button>
-                <Button variant="outline" type="button" onClick={() =>  signIn()}>
+                <Button variant="outline" type="button" onClick={() => signIn()}>
                   Login with Google
                 </Button>
                 <FieldDescription className="text-center">

@@ -10,7 +10,9 @@ import { Heart, Star, MessageSquare } from 'lucide-react'
 import { ShoppingCart } from 'lucide-react'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { authClient } from '@/lib/auth-client'
+import { AlertCircle } from 'lucide-react'
 
 export default function ProductListClient({
   categoryId,
@@ -21,6 +23,8 @@ export default function ProductListClient({
   const toggleFavorite = Favoritesstore((state) => state.toggleFavorite)
   const isFavorite = Favoritesstore((state) => state.isFavorite)
   const searchParams = useSearchParams()
+  const router = useRouter()
+  const { data: session } = authClient.useSession()
   const searchQuery = searchParams.get('search') || ''
 
   const [openFormFor, setOpenFormFor] = useState<number | null>(null)
@@ -29,6 +33,7 @@ export default function ProductListClient({
   const [submittingMap, setSubmittingMap] = useState<Record<number, boolean>>({})
   const [expandedMap, setExpandedMap] = useState<Record<number, boolean>>({})
   const [reviewsOpenMap, setReviewsOpenMap] = useState<Record<number, boolean>>({})
+  const [authError, setAuthError] = useState<string | null>(null)
 
   function Stars({ value, size = 14 }: { value: number, size?: number }) {
     return (
@@ -124,7 +129,14 @@ export default function ProductListClient({
                       <div className="text-sm text-gray-500">{product.reviews.length} review(s)</div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => setOpenFormFor(openFormFor === product.product_id ? null : product.product_id)}>
+                      <Button variant="ghost" size="sm" onClick={() => {
+                        if (!session) {
+                          setAuthError("Please sign in to add a review");
+                          setTimeout(() => setAuthError(null), 3000);
+                          return;
+                        }
+                        setOpenFormFor(openFormFor === product.product_id ? null : product.product_id);
+                      }}>
                         <MessageSquare className="mr-2" /> Add
                       </Button>
                     </div>
@@ -245,7 +257,11 @@ export default function ProductListClient({
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ product_id: product.product_id, rating, comment }),
                             })
-                            if (res.status === 401) { alert('Please sign in to submit a review'); setSubmittingMap(prev => ({ ...prev, [product.product_id]: false })); return }
+                            if (res.status === 401) {
+                              setAuthError('Please sign in to submit a review');
+                              setSubmittingMap(prev => ({ ...prev, [product.product_id]: false }));
+                              return
+                            }
 
                             const json = await res.json().catch(() => null)
                             if (!res.ok) {
@@ -299,7 +315,21 @@ export default function ProductListClient({
                 </div>
 
                 <div className='flex flex-col mt-4 gap-2'>
-                  <Button className="w-full" onClick={() => addtoCart(product)}>
+                  {authError && (
+                    <div className="flex items-center gap-2 p-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded animate-in fade-in slide-in-from-top-1">
+                      <AlertCircle className="h-3 w-3" />
+                      <span>{authError}</span>
+                      <button onClick={() => router.push('/login')} className="ml-auto font-bold underline">Login</button>
+                    </div>
+                  )}
+                  <Button className="w-full" onClick={() => {
+                    if (!session) {
+                      setAuthError("Please sign in to add items to cart");
+                      setTimeout(() => setAuthError(null), 3000);
+                      return;
+                    }
+                    addtoCart(product)
+                  }}>
                     <ShoppingCart className="mr-2" />
                     Add to Cart
                   </Button>

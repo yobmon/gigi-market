@@ -11,11 +11,12 @@ import {
 } from "@/components/ui/sidebar"
 import { CirclePlus } from "lucide-react"
 
-import { ShoppingCart, Heart, Search, User } from "lucide-react"
+import { ShoppingCart, Heart, Search, User, LogOut } from "lucide-react"
 import Link from "next/link"
 import { Cartstore, Favoritesstore } from "@/lib/store"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { authClient } from "@/lib/auth-client"
 
 export default function DashboardLayout({
   children,
@@ -26,6 +27,7 @@ export default function DashboardLayout({
   const favoritesCount = Favoritesstore((state) => state.favoriteItems.length)
   const [searchQuery, setSearchQuery] = useState("")
   const router = useRouter()
+  const { data: session } = authClient.useSession()
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -111,14 +113,41 @@ export default function DashboardLayout({
               </Button>
             </Link>
 
-            <Button variant="default" className="ml-2 hidden sm:flex items-center gap-2 px-4 py-2">
-              <User className="w-4 h-4" />
-              Sign Up
-            </Button>
+            {session ? (
+              <div className="flex items-center gap-2">
+                <div className="hidden md:flex flex-col items-end mr-1">
+                  <span className="text-xs font-bold text-slate-900 leading-tight">{session.user.name}</span>
+                  <span className="text-[10px] text-slate-500 leading-tight">{session.user.email}</span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 gap-2 px-3 border-red-100 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200"
+                  onClick={async () => {
+                    await authClient.signOut();
+                    router.push('/login');
+                  }}
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="hidden lg:inline">Sign Out</span>
+                </Button>
+              </div>
+            ) : (
+              <>
+                <Link href="/signup">
+                  <Button variant="default" className="ml-2 hidden sm:flex items-center gap-2 px-4 py-2">
+                    <User className="w-4 h-4" />
+                    Sign Up
+                  </Button>
+                </Link>
 
-            <Button variant="default" className="ml-2 sm:hidden flex h-10 w-10 items-center justify-center rounded-full">
-              <User className="w-4 h-4" />
-            </Button>
+                <Link href="/signup">
+                  <Button variant="default" className="ml-2 sm:hidden flex h-10 w-10 items-center justify-center rounded-full">
+                    <User className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </header>
 

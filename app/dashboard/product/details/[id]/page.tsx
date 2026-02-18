@@ -9,6 +9,9 @@ import { Separator } from '@/components/ui/separator'
 import { Heart, ShoppingCart, ArrowLeft, Star, User } from 'lucide-react'
 import { Cartstore, Favoritesstore } from '@/lib/store'
 import { formatDistanceToNow } from 'date-fns'
+import { authClient } from '@/lib/auth-client'
+import { useState } from 'react'
+import { AlertCircle } from 'lucide-react'
 
 interface ProductDetails {
     product_id: number
@@ -35,6 +38,8 @@ export default function ProductDetailsPage() {
     const addtoCart = Cartstore((state) => state.addtoCart)
     const toggleFavorite = Favoritesstore((state) => state.toggleFavorite)
     const isFavorite = Favoritesstore((state) => state.isFavorite)
+    const { data: session } = authClient.useSession()
+    const [authError, setAuthError] = useState<string | null>(null)
 
     const { data: product, isLoading, error } = useQuery<ProductDetails>({
         queryKey: ['product', id],
@@ -155,25 +160,48 @@ export default function ProductDetailsPage() {
                             <p>{product.description}</p>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-3">
-                            <Button
-                                size="lg"
-                                className="flex-1 gap-2 bg-slate-900 hover:bg-slate-800"
-                                onClick={() => addtoCart(storeProduct)}
-                                disabled={product.status === 'sold'}
-                            >
-                                <ShoppingCart className="h-5 w-5" />
-                                {product.status === 'sold' ? 'Sold Out' : 'Add to Cart'}
-                            </Button>
-                            <Button
-                                size="lg"
-                                variant="outline"
-                                className={`flex-1 gap-2 ${isFavorite(product.product_id) ? 'text-red-600 bg-red-50 border-red-200 hover:bg-red-100' : ''}`}
-                                onClick={() => toggleFavorite(storeProduct)}
-                            >
-                                <Heart className={`h-5 w-5 ${isFavorite(product.product_id) ? 'fill-current' : ''}`} />
-                                {isFavorite(product.product_id) ? 'Saved' : 'Save for Later'}
-                            </Button>
+                        <div className="flex flex-col gap-3">
+                            {authError && (
+                                <div className="flex items-center gap-2 p-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg animate-in fade-in slide-in-from-top-1">
+                                    <AlertCircle className="h-4 w-4" />
+                                    <span>{authError}</span>
+                                    <button onClick={() => router.push('/login')} className="ml-auto font-bold underline">Login</button>
+                                </div>
+                            )}
+                            <div className="flex flex-col sm:flex-row gap-3">
+                                <Button
+                                    size="lg"
+                                    className="flex-1 gap-2 bg-slate-900 hover:bg-slate-800"
+                                    onClick={() => {
+                                        if (!session) {
+                                            setAuthError("Please sign in to add items to cart");
+                                            setTimeout(() => setAuthError(null), 3000);
+                                            return;
+                                        }
+                                        addtoCart(storeProduct)
+                                    }}
+                                    disabled={product.status === 'sold'}
+                                >
+                                    <ShoppingCart className="h-5 w-5" />
+                                    {product.status === 'sold' ? 'Sold Out' : 'Add to Cart'}
+                                </Button>
+                                <Button
+                                    size="lg"
+                                    variant="outline"
+                                    className={`flex-1 gap-2 ${isFavorite(product.product_id) ? 'text-red-600 bg-red-50 border-red-200 hover:bg-red-100' : ''}`}
+                                    onClick={() => {
+                                        if (!session) {
+                                            setAuthError("Please sign in to save items");
+                                            setTimeout(() => setAuthError(null), 3000);
+                                            return;
+                                        }
+                                        toggleFavorite(storeProduct)
+                                    }}
+                                >
+                                    <Heart className={`h-5 w-5 ${isFavorite(product.product_id) ? 'fill-current' : ''}`} />
+                                    {isFavorite(product.product_id) ? 'Saved' : 'Save for Later'}
+                                </Button>
+                            </div>
                         </div>
                     </div>
 

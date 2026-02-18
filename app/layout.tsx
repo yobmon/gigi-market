@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "GiGi Market - Premium Online Shopping",
   description: "Experience the best online shopping with GiGi Market.",
+  icons: "/gigi-logo.png",
 };
 
 export default function RootLayout({

@@ -91,16 +91,43 @@ interface DashboardData {
   }>
 }
 
+import { authClient } from '@/lib/auth-client'
+import { useRouter } from 'next/navigation'
+
 export default function AdminDashboard() {
+  const router = useRouter()
+  const { data: session, isPending } = authClient.useSession()
+
   const { data, isLoading, error } = useQuery<DashboardData>({
     queryKey: ['admin-dashboard'],
     queryFn: async () => {
       const res = await fetch('/api/admin/dashboard')
-      if (!res.ok) throw new Error('Failed to fetch dashboard data')
+      if (!res.ok) {
+        if (res.status === 401) throw new Error('Unauthorized')
+        throw new Error('Failed to fetch dashboard data')
+      }
       return res.json()
     },
     refetchInterval: 30000, // Refresh every 30 seconds
+    enabled: !!session && session.user.role === 'admin',
   })
+
+  if (isPending) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <Activity className="w-12 h-12 animate-spin mx-auto mb-4 text-blue-600" />
+          <p className="text-lg font-semibold">Checking session...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!session || session.user.role !== 'admin') {
+    router.push('/login')
+    return null
+  }
+
 
   if (isLoading) {
     return (
